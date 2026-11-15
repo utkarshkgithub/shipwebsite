@@ -6,5 +6,4 @@ allowBuilds:
 
 packages:
   - "apps/*"
-  - "packages/*"
   - "infra"

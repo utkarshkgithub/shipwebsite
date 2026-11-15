@@ -34,12 +34,6 @@ export const createMultipleDeployments = async (
   commitMessage: string,
   installationId: number
 ) => {
-    // There is one clone path for every deployment: through the GitHub App
-    // installation. A payload without installation.id or a failed token mint
-    // aborts the webhook so GitHub retries it.
-    if (!installationId) {
-      throw new AppError(400, "Webhook payload is missing installation id");
-    }
     const { token: cloneToken } =
       await createInstallationToken(installationId);
     const deployments = Promise.allSettled(

@@ -6,6 +6,7 @@ import crypto from "crypto"
 import { env } from "../../lib/env.js";
 import { logger } from "../../lib/logger.js";
 import { AppError } from "../../middleware/error.middleware.js";
+
 export const validateWebhook = async (req:Request, res:Response,next: Function)=>{
     const signature = req.headers["x-hub-signature-256"];
 
@@ -45,13 +46,17 @@ export const createDeploymentWebhook = async (req: Request, res: Response)=>{
     const projects = ProjectListSchema.parse(dbProjects);
     const author = CommitAuthorSchema.parse(authorData);
 
+    if(!req.body.installation || !req.body.installation.id){
+      throw new AppError(404,"Installation Id missing in Webhook payload")
+    }
+
     // Process deployment after acknowledging; errors are logged, not re-sent
     createMultipleDeployments(
       projects,
       commitHash,
       author,
       commitMessage,
-      req.body.installation?.id
+      req.body.installation.id
     ).catch((err) => {
       logger.error({ err, commitHash }, "Webhook deployment processing failed");
     });

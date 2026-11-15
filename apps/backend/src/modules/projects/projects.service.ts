@@ -29,6 +29,7 @@ export const createProject = async (
   project: CreateProjectInput,
   userId: number,
 ) => {
+  // TODO: add custom domain
   const publicId = crypto.randomBytes(6).toString("hex");
   const { environments, ...projectInput } = project;
   return await prisma.project.create({

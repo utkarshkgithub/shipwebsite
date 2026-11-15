@@ -15,6 +15,7 @@ export const createDeployment = async (
 
   const _ = JobSchema.shape.commitHash.parse(commitHash)
 
+  // already checked here if project belongs to the user or not
   const rawProject = await getProjectDetails(projectId,userId)
   if(rawProject===null){
     throw new AppError(404,"Project not found");
