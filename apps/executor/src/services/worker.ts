@@ -60,7 +60,7 @@ export async function startWorker() {
           body.outputDir,
         );
         logger.info({ OutputDir }, "Output Directory");
-        keyDir = body.publicId; // deployment unique uuid
+        keyDir = body.publicId; // project unique uuid
 
         await validateOutputDir(OutputDir); // enforce size < 40 MB, files < 5k
         await uploadDir(OutputDir, keyDir); // local filesystem, s3 path

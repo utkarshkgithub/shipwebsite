@@ -97,7 +97,8 @@ const pushToS3 = async (filePath: string, key: string) => {
   return;
 };
 
-//TODO: uploadDir is sequential making it slow bottleneck optimal would be 10 concurrent connections/threads with promises
+//TODO: uploadDir is sequential making it slow bottleneck
+//TODO: brotli encryption is a much needed optimisation
 export const uploadDir = async (localDir: string, prefix = "") => {
   const entries = await fs.readdir(localDir, {
     withFileTypes: true,

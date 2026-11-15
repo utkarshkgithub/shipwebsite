@@ -89,7 +89,12 @@ export class InfraStack extends cdk.Stack {
       "DeployCert",
       "arn:aws:acm:us-east-1:905418049305:certificate/4ecac2d6-4685-4efd-957f-7b6d72ec2bee",
     );
-
+/**
+ * 3 scenerio are there when accessing a generic frontend
+ * a) you want the root or home page which is "/" (or index.html handled by (c))
+ * b) you want a actual file content then we just append whatever is after the / like for /main.css, main.css is request.uri (resource identifier)
+ * c) you visited /about and you as spa you don't want /about.html file to render , you want index.html file only but url would include /about
+ */
     const rewriteFunction = new cloudfront.Function(this, "RewriteFunction", {
       code: cloudfront.FunctionCode.fromInline(`
 function handler(event) {
