@@ -15,10 +15,7 @@ import type {
  * proxy (see vite.config.ts) and never hits a CORS wall. For a production
  * build set VITE_API_URL, otherwise the deployed API is used.
  */
-const API_BASE = (
-  import.meta.env.VITE_API_URL ??
-  (import.meta.env.DEV ? "" : "https://api.shipwebsite.tech")
-).replace(/\/+$/, "");
+export const API_BASE = import.meta.env.VITE_API_URL;
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
