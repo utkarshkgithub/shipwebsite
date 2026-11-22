@@ -6,7 +6,7 @@ export async function fetchUser(req: Request, res: Response) {
   if (!userId) {
     return res.status(401).json({ error: "Unauthorized" });
   }
-  const user = fetchUserDetails(userId);
+  const user = await fetchUserDetails(userId);
   if (!user) {
     return res.status(404).json({ error: "User not found" });
   }
