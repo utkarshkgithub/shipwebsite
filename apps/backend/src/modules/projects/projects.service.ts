@@ -58,8 +58,7 @@ export const updateProjectDetails = async (
   userId: number,
 ) => {
   const { id, ...projectInput } = project;
-  // shortcut: environments are created once on POST and silently ignored on
-  // PATCH (this destructure) — revisit when the UI edits environments.
+  //TODO: implement env edit feature
   return await prisma.project.update({
     where: {
       id,

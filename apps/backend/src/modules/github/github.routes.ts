@@ -53,7 +53,6 @@ githubRouter.get("/callback", async (req, res) => {
 githubRouter.get("/repos", authMiddlewareJWT, async (req, res) => {
   // Only repos the GitHub App is installed on — those are the only ones that
   // can deploy (single authenticated clone path) and auto-deploy on push.
-  // Same response shape the frontend already consumes.
   const repos = await listInstalledRepos();
   res.json(
     repos.map((repo) => ({
@@ -68,9 +67,7 @@ githubRouter.get("/repos", authMiddlewareJWT, async (req, res) => {
   );
 });
 
-// Head commit of a repo's default branch, resolved server-side with the app
-// installation token. Null when the app is not on the repo (frontend treats
-// it as "user pastes the SHA").
+
 githubRouter.get("/head-commit", authMiddlewareJWT, async (req, res) => {
   const fullName = req.query.repo?.toString() ?? "";
   const sha = fullName ? await getRepoHeadCommit(fullName) : null;

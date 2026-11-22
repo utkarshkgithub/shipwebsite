@@ -13,8 +13,6 @@ export const createDeployment = async (
   userId: number,
 ) => {
 
-  const _ = JobSchema.shape.commitHash.parse(commitHash)
-
   // already checked here if project belongs to the user or not
   const rawProject = await getProjectDetails(projectId,userId)
   if(rawProject===null){
@@ -23,9 +21,6 @@ export const createDeployment = async (
 
   //TODO: verify the commitHash is valid accessible in the project commit list
 
-  // Every deployment clones through the GitHub App installation — commit-based
-  // builds have no other credential source, so there is deliberately no
-  // token-less fallback path for public repos.
   if (!rawProject.githubRepoId) {
     throw new AppError(400, "Project is not linked to a GitHub repository");
   }
@@ -54,9 +49,6 @@ export const createDeployment = async (
   try {
     await enqueueDeployment(job);
   } catch (err) {
-    // shortcut: compensating delete keeps DB consistent if enqueue fails; not
-    // exactly-once (a retry could still enqueue twice) — upgrade to a real
-    // transactional outbox table if duplicate jobs become a problem.
     await prisma.deployment.delete({ where: { id: newDeployment.id } });
     throw err;
   }

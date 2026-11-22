@@ -69,8 +69,6 @@ export const githubAppSetupPopupWindow = (req: Request, res: Response) => {
   const setupAction = req.query.setup_action ?? "";
   const origin = env.FRONTEND_URL;
 
-  // ponytail: one HTML string, no sanitisation lib — values are
-  // JSON.stringify'd into the script so quotes/tags can't break out.
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.send(`<!DOCTYPE html>
 <html><head><title>ShipWebsite — Setup</title></head>

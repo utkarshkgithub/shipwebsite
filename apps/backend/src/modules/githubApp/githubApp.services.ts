@@ -70,8 +70,6 @@ export const createDeploymentFromJob = async (
     try {
       await enqueueDeployment(job);
     } catch (err) {
-      // shortcut: compensating delete keeps DB consistent if enqueue fails; not
-      // exactly-once — upgrade to a real transactional outbox table if needed.
       await prisma.deployment.delete({ where: { id: newDeployment.id } });
       throw err;
     }
