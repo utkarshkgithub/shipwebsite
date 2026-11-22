@@ -32,29 +32,29 @@ model User {
 }
 
 model Project {
-  id             Int @id @default(autoincrement())
-  publicId       String @unique
+  id                   Int @id @default(autoincrement())
+  publicId             String @unique
+  activeDeploymentId   Int
+  userId               Int
+  user                 User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  userId         Int
-  user           User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  githubRepoId         Int
+  name                 String
+  repoUrl              String
 
-  githubRepoId   Int
-  name           String
-  repoUrl        String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime            @updatedAt
 
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime            @updatedAt
+  rootDir              String @default("/")
+  installCmd           String @default("npm install")
+  buildCmd             String @default("npm run build")
+  framework            String?
+  outputDir            String @default("dist")
+  envVars              Json @default("{}")
+  previewUrl           String?
 
-  rootDir        String @default("/")
-  installCmd     String @default("npm install")
-  buildCmd       String @default("npm run build")
-  framework      String?
-  outputDir      String @default("dist")
-  envVars        Json @default("{}")
-  previewUrl     String?
-
-  environments   ProjectEnvironment[]
-  deployments    Deployment[]
+  environments         ProjectEnvironment[]
+  deployments          Deployment[]
   @@index([userId])
 }
 

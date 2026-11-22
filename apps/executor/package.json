@@ -4,9 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx src/index.ts",
+    "dev": "dotenv -e .env.development -- tsx src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "dotenv -e .env.production -- node dist/index.js"
   },
   "keywords": [],
   "author": "",
@@ -15,7 +15,6 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1060.0",
     "@aws-sdk/client-sqs": "^3.1057.0",
-    "dotenv": "^17.4.2",
     "execa": "^9.6.1",
     "mime-types": "^3.0.2",
     "pino": "^10.3.1",

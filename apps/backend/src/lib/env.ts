@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import {z} from 'zod'
 const EnvSchema = z.object({
     FRONTEND_URL: z.url().default("http://localhost:5173"),

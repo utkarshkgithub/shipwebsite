@@ -4,8 +4,6 @@ import { NodejsFunction, OutputFormat } from "aws-cdk-lib/aws-lambda-nodejs";
 import { Runtime } from "aws-cdk-lib/aws-lambda";
 import path from "path";
 import * as apigwv2 from "aws-cdk-lib/aws-apigatewayv2";
-import dotenv from "dotenv";
-dotenv.config({ path: path.resolve(__dirname, "../../apps/backend/.env") });
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import * as sqs from "aws-cdk-lib/aws-sqs";
