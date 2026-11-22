@@ -1,7 +1,5 @@
 import {prisma} from '../../lib/prisma.js'
-import { Request , Response } from 'express'
 import { GitHubUser } from '../github/github.types.js'
-import { ZodError } from 'zod';
 import { AppError } from '../../middleware/error.middleware.js';
 
 export const createUser = async (user: GitHubUser) => {
@@ -27,3 +25,10 @@ export const createUser = async (user: GitHubUser) => {
   }
 });
 };
+
+export const fetchUserDetails = async (userId: number) => {
+  return await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, name: true, email: true, login: true, avatarUrl: true },
+  });
+}

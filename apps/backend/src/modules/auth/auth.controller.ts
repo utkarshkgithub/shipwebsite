@@ -1,27 +1,14 @@
 import { Request, Response } from "express";
-import { env } from "../../lib/env.js";
-import { prisma } from "../../lib/prisma.js";
-import jwt from "jsonwebtoken";
-import { sessionCookieOptions } from "../../utils/cookie.utils.js";
-import { logger } from "../../lib/logger.js";
+import { fetchUserDetails } from "./auth.service.js";
 
-export const devLogin = async (_req: Request, res: Response) => {
-  if (env.NODE_ENV !== "development") {
-    return res.sendStatus(404);
+export async function fetchUser(req: Request, res: Response) {
+  const userId = req.user?.id;
+  if (!userId) {
+    return res.status(401).json({ error: "Unauthorized" });
   }
-
-  const user = await prisma.user.findUnique({
-    where: { login: "dev" },
-  });
-
+  const user = fetchUserDetails(userId);
   if (!user) {
-    return res.status(404).json({ error: "Dev user not found" });
+    return res.status(404).json({ error: "User not found" });
   }
-
-  const token = jwt.sign({ userId: user.id }, env.JWT_SECRET, {
-    expiresIn: "30d",
-  });
-  res.cookie("token", token, sessionCookieOptions);
-  logger.info({token});
-  return res.json({ success: true });
-};
+  return res.status(200).json(user);
+}
