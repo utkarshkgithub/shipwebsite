@@ -9,6 +9,7 @@ const CreateEnvironmentSchema = z.object({
 //This is what a new project looks like when created
 export const CreateProjectSchema = z.object({
   githubRepoId: z.int().min(1),
+  githubRepoFullName: z.string(),
   name: z.string().min(1),
   repoUrl: z.url().refine((url) => {
     try {

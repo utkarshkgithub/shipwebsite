@@ -1,5 +1,5 @@
 import { prisma } from "../../lib/prisma.js";
-import { AppError } from "../../middleware/error.middleware.js";
+
 import {
   CreateEnvironmentInput,
   CreateProjectInput,
@@ -30,7 +30,7 @@ export const createProject = async (
   userId: number,
 ) => {
   // TODO: add custom domain
-  const publicId = crypto.randomBytes(6).toString("hex");
+  const publicId = crypto.randomUUID();
   const { environments, ...projectInput } = project;
   return await prisma.project.create({
     data: {

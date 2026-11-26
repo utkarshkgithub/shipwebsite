@@ -3,6 +3,8 @@ import * as projectsService from "./projects.service.js";
 import { CreateProjectSchema, UpdateProjectSchema } from "./projects.types.js";
 import { logger } from "../../lib/logger.js";
 import { AppError } from "../../middleware/error.middleware.js";
+import { createDeployment } from "../deployments/deployments.service.js";
+import { getRepoHeadCommit } from "../../lib/githubApp.js";
 
 // return the all user projects
 export const listProjects = async (req: Request, res: Response) => {
@@ -37,10 +39,18 @@ export const createProject = async (req: Request, res: Response) => {
       ...req.body,
     });
     const project = await projectsService.createProject(parsedProject,req.user!.id);
+    // create new deployment
+    (async ()=>{
+        const commitHash = await getRepoHeadCommit(project.githubRepoFullName);
+        if(!commitHash){
+          throw new AppError(500,"Failed to get head commit");
+        }
+        await createDeployment(project.id,commitHash,req.user!.id);
+    })();
     return res.status(201).json(project);
 };
 
-//update existing project
+// update existing project
 export const updateProject = async (req: Request, res: Response) => {
     const userId = req.user?.id!;
     const id = req.params.id ? Number(req.params.id) : req.body?.id;

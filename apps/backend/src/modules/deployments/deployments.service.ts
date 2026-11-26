@@ -19,13 +19,14 @@ export const createDeployment = async (
     throw new AppError(404,"Project not found");
   }
 
+  const slug = crypto.randomUUID();
+  
   //TODO: verify the commitHash is valid accessible in the project commit list
-
   if (!rawProject.githubRepoId) {
     throw new AppError(400, "Project is not linked to a GitHub repository");
   }
   const cloneToken = await findRepoInstallationToken(
-    Number(rawProject.githubRepoId)
+    rawProject.githubRepoId
   );
   if (!cloneToken) {
     throw new AppError(
@@ -37,6 +38,7 @@ export const createDeployment = async (
   const newDeployment = await prisma.deployment.create({
     data: {
       projectId,
+      slug,
       commitHash
     },
   });
@@ -44,7 +46,8 @@ export const createDeployment = async (
     ...rawProject,
     repoUrl: buildCloneUrl(rawProject.repoUrl, cloneToken),
     deploymentId: newDeployment.id,
-    commitHash
+    commitHash,
+    slug
   });
   try {
     await enqueueDeployment(job);

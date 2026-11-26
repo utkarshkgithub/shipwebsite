@@ -50,6 +50,7 @@ export const createDeploymentFromJob = async (
   cloneToken: string
 ) => {
   try {
+    const slug = crypto.randomUUID();
     const newDeployment = await prisma.deployment.create({
       data: {
         projectId: project.id,
@@ -58,6 +59,7 @@ export const createDeploymentFromJob = async (
         commitAuthorUsername:author.username,
         commitAuthorEmail:author.email,
         commitMessage,
+        slug
       },
     });
 
@@ -65,7 +67,8 @@ export const createDeploymentFromJob = async (
       ...project,
       repoUrl: buildCloneUrl(project.repoUrl, cloneToken),
       deploymentId: newDeployment.id,
-      commitHash
+      commitHash,
+      slug
     });
     try {
       await enqueueDeployment(job);
