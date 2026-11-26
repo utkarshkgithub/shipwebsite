@@ -7,7 +7,7 @@ import { logger } from "../lib/logger.js";
 import { executeBuildProcess } from "./build.js";
 import { uploadDir, validateOutputDir } from "./s3-push.js";
 import path from "path";
-import { JobSchema } from "../lib/job.js";
+import { DeploymentSchema } from "../lib/job.js";
 import { env } from "../lib/env.js";
 import { callbackBackend } from "./callback.js";
 import fs from "fs/promises";
@@ -24,12 +24,14 @@ export async function startWorker() {
   let projectDir: string | null = null;
   let OutputDir: string | null = null;
   let keyDir: string | null = null;
+
   while (true) {
     logs = [];
     deploymentId = -1;
     projectDir = null;
     OutputDir = null;
     keyDir = null;
+
     try {
       const command = new ReceiveMessageCommand({
         MaxNumberOfMessages: 1,
@@ -41,13 +43,22 @@ export async function startWorker() {
       logger.info({ count: Messages?.length ?? 0 }, "Message List");
       if (Messages && Messages.length > 0) {
         const job = Messages[0];
-        const body = JobSchema.parse(JSON.parse(job.Body!));
+        const body = DeploymentSchema.parse(JSON.parse(job.Body!));
         // repoUrl may embed an installation token for private repos — never log it
-        logger.info({ ...body, repoUrl: "https://" + body.repoUrl.split("@")[1] }, "Job Body");
+        logger.info(
+          { ...body, repoUrl: "https://" + body.repoUrl.split("@")[1] },
+          "Job Body",
+        );
         // TODO: Update the deployment status to building
         deploymentId = body.deploymentId;
         projectDir = path.join("/tmp/builds", String(deploymentId)); // rn issue is when it fails midway next time dir exist so git clone will again fail endlessly
-
+        if (projectDir){
+          await fs.rm(projectDir, {
+            recursive: true,
+            force: true,
+          });
+          projectDir = null;
+        }
         logs = await executeBuildProcess(body);
 
         logger.info("Build Success (clone,install,build)");
@@ -60,7 +71,7 @@ export async function startWorker() {
           body.outputDir,
         );
         logger.info({ OutputDir }, "Output Directory");
-        keyDir = body.publicId; // project unique uuid
+        keyDir = body.slug; // project unique uuid
 
         await validateOutputDir(OutputDir); // enforce size < 40 MB, files < 5k
         await uploadDir(OutputDir, keyDir); // local filesystem, s3 path

@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-export const JobSchema = z.object({
+export const DeploymentSchema = z.object({
   deploymentId: z.int(),
   commitHash: z.string(),
-  publicId: z.string(),
+  slug: z.uuid(),
   repoUrl: z.url(),
   rootDir: z.string(),
   installCmd: z.string(),
@@ -13,4 +13,4 @@ export const JobSchema = z.object({
   envVars: z.record(z.string(), z.string()).optional(),
 });
 
-export type Job = z.infer<typeof JobSchema>;
+export type Job = z.infer<typeof DeploymentSchema>;
