@@ -34,11 +34,15 @@ model User {
 model Project {
   id                   Int @id @default(autoincrement())
   publicId             String @unique
-  activeDeploymentId   Int
+
+  activeDeploymentId   Int?
+  activeDeployment     Deployment? @relation("ActiveDeployment", fields: [activeDeploymentId], references: [id], onDelete: SetNull)
+
   userId               Int
   user                 User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  githubRepoId         Int
+  githubRepoId         BigInt
+  githubRepoFullName   String
   name                 String
   repoUrl              String
 
@@ -68,9 +72,9 @@ model Deployment {
   project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   logs      String?
 
-  cdnUrl       String?
-  artifactPath String?
+  slug      String @unique
   
+  artifactsExpiredAt    DateTime?
   // TODO: change optional to required later
   commitHash            String
   commitMessage         String?
@@ -78,7 +82,9 @@ model Deployment {
   commitAuthorEmail     String?
   commitAuthorUsername  String?
 
+  activeForProjects Project[] @relation("ActiveDeployment")
   @@index([projectId])
+  @@index([status,createdAt])
 }
 
 model ProjectEnvironment {

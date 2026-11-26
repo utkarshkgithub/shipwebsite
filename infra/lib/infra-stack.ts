@@ -48,6 +48,10 @@ export class InfraStack extends cdk.Stack {
       removalPolicy: cdk.RemovalPolicy.DESTROY, //TODO: change to retain in production
     });
 
+    const deployKvs = new cloudfront.KeyValueStore(this, "DeployRoutingKVS", {
+      comment: "Map publicId or deployment slug to s3 prefix path",
+    });
+
     const server = new NodejsFunction(this, "mylambdafunc", {
       runtime: Runtime.NODEJS_22_X,
       entry: path.join(__dirname, "../../apps/backend/src/lambda.ts"),
@@ -57,6 +61,7 @@ export class InfraStack extends cdk.Stack {
         FRONTEND_URL: "https://www.shipwebsite.tech",
         QUEUE_URL: queue.queueUrl,
         S3_BUCKET_NAME: bucket.bucketName,
+        CLOUDFRONT_KVS_ARN: deployKvs.keyValueStoreArn,
 
         NODE_ENV: "production",
         JWT_SECRET: process.env.JWT_SECRET!,
@@ -77,6 +82,7 @@ export class InfraStack extends cdk.Stack {
       timeout: cdk.Duration.seconds(15),
       memorySize: 256,
       bundling: {
+        bundleAwsSDK: true,
         format: OutputFormat.CJS,
         target: "es2022",
       },
@@ -87,33 +93,67 @@ export class InfraStack extends cdk.Stack {
       "DeployCert",
       "arn:aws:acm:us-east-1:905418049305:certificate/4ecac2d6-4685-4efd-957f-7b6d72ec2bee",
     );
-/**
- * 3 scenerio are there when accessing a generic frontend
- * a) you want the root or home page which is "/" (or index.html handled by (c))
- * b) you want a actual file content then we just append whatever is after the / like for /main.css, main.css is request.uri (resource identifier)
- * c) you visited /about and you as spa you don't want /about.html file to render , you want index.html file only but url would include /about
- */
-    const rewriteFunction = new cloudfront.Function(this, "RewriteFunction", {
-      code: cloudfront.FunctionCode.fromInline(`
-function handler(event) {
-    var request = event.request;
-    var deployment = request.headers.host.value.split(".")[0];
+    /**
+     * 3 scenerio are there when accessing a generic frontend
+     * a) you want the root or home page which is "/" (or index.html handled by (c))
+     * b) you want a actual file content then we just append whatever is after the / like for /main.css, main.css is request.uri (resource identifier)
+     * c) you visited /about and you as spa you don't want /about.html file to render , you want index.html file only but url would include /about
+     */
 
-    if (request.uri === "/") {
+    /* TODO: removed this part under should do a check later
+if (request.uri === "/") {
         request.uri = "/" + deployment + "/index.html";
         return request;
     }
+*/
 
-    // Static asset
-    if (request.uri.includes(".")) {
-        request.uri = "/" + deployment + request.uri;
-        return request;
+    const rewriteFunction = new cloudfront.Function(this, "RewriteFunction", {
+      runtime: cloudfront.FunctionRuntime.JS_2_0,
+      keyValueStore: deployKvs,
+      code: cloudfront.FunctionCode.fromInline(`
+    import cf from "cloudfront";
+    const kvsHandle = cf.kvs();
+    
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+    function notFound() {
+      return {
+        statusCode: 404,
+        statusDescription: "Not Found",
+        headers: { "content-type": { value: "text/html; charset=utf-8" } },
+        body: "<h1>Deployment not found</h1>",
+      };
     }
+    
+    async function handler(event) {
+      let request = event.request;
+      let host = request.headers.host && request.headers.host.value;
 
-    // SPA route
-    request.uri = "/" + deployment + "/index.html";
-    return request;
-}
+      if (!host) return notFound();
+
+      let subdomain = host.split(".")[0];
+      if (!/^[a-z0-9A-Z-]+$/.test(subdomain)) {
+        return notFound();
+      }
+
+      let slug="";
+      try {
+        slug = await kvsHandle.get(subdomain);
+      } 
+      catch (err){
+        if(!UUID_RE.test(subdomain)) return notFound();
+        slug = subdomain;
+      }
+
+      // Static asset
+      let lastSlash = request.uri.lastIndexOf("/");
+      let lastSegment = lastSlash >= 0 ? request.uri.slice(lastSlash + 1) : request.uri;
+      request.uri = lastSegment.includes(".")
+        ? "/" + slug + request.uri
+        : "/" + slug + "/index.html";
+      
+      return request;
+    }
   `),
     });
 
@@ -202,6 +242,10 @@ function handler(event) {
 
     new cdk.CfnOutput(this, "ApiCustomDomainTarget", {
       value: domain.regionalDomainName,
+    });
+
+    new cdk.CfnOutput(this, "CloudFrontKvsArn", {
+      value: deployKvs.keyValueStoreArn,
     });
   }
 }
