@@ -192,9 +192,9 @@ export function getDeploymentDetails(id: number) {
 }
 
 export function createDeployment(projectId: number, commitHash: string) {
-  return request<Deployment>("/deployment/create", {
+  return request<Deployment>(`/project/${projectId}/deployments`, {
     method: "POST",
-    body: { projectId, commitHash },
+    body: { commitHash },
   });
 }
 
