@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import { env } from "./env.js";
 import { AppError } from "../middleware/error.middleware.js";
 import { logger } from "./logger.js";
+import { InstallationRepoType, InstalledRepoType, listInstallationRepoSchema } from "./repo.types.js";
 
 const GITHUB_API = "https://api.github.com";
 
@@ -10,15 +11,6 @@ export interface InstallationToken {
   expiresAt: string;
 }
 
-export interface InstallationRepo {
-  id: number;
-  name: string;
-  fullName: string;
-  private: boolean;
-  defaultBranch: string;
-  cloneUrl: string;
-  updatedAt: string;
-}
 
 export function createAppJwt(): string {
   const now = Math.floor(Date.now() / 1000);
@@ -53,7 +45,7 @@ export async function createInstallationToken(
 
 export async function listInstallationRepositories(
   installationId: number
-): Promise<InstallationRepo[]> {
+): Promise<InstallationRepoType[]> {
   const { token } = await createInstallationToken(installationId);
   const res = await fetch(
     `${GITHUB_API}/installation/repositories?per_page=100`,
@@ -70,26 +62,16 @@ export async function listInstallationRepositories(
     throw new AppError(500,`GitHub repo listing failed`);
   }
 
-  const data = (await res.json()) as {
-    repositories: Array<{
-      id: number;
-      name: string;
-      full_name: string;
-      private: boolean;
-      default_branch: string;
-      clone_url: string;
-      updated_at: string;
-    }>;
-  };
+  const data = listInstallationRepoSchema.parse(res.json());
 
-  return data.repositories.map((repo) => ({
+  return data.map((repo) => ({
     id: repo.id,
     name: repo.name,
-    fullName: repo.full_name,
+    fullName: repo.fullName,
     private: repo.private,
-    defaultBranch: repo.default_branch,
-    cloneUrl: repo.clone_url,
-    updatedAt: repo.updated_at,
+    defaultBranch: repo.defaultBranch,
+    cloneUrl: repo.cloneUrl,
+    updatedAt: repo.updatedAt,
   }));
 }
 
@@ -97,13 +79,10 @@ export function buildCloneUrl(cloneUrl: string, token: string): string {
   return cloneUrl.replace("https://", `https://x-access-token:${token}@`);
 }
 
-export interface InstalledRepo extends InstallationRepo {
-  installationId: number;
-}
 
 // shortcut: scans every installation (2 API calls each) — fine at small
 // scale, upgrade to stored installation ids if the app ever has many.
-export async function listInstalledRepos(): Promise<InstalledRepo[]> {
+export async function listInstalledRepos(): Promise<InstalledRepoType[]> {
   const res = await fetch(`${GITHUB_API}/app/installations?per_page=100`, {
     headers: {
       Authorization: `Bearer ${createAppJwt()}`,
@@ -130,7 +109,7 @@ export async function listInstalledRepos(): Promise<InstalledRepo[]> {
 // Resolves the installation covering the repo and mints a clone token.
 // Returns null only when the app is not installed on the repo;
 export async function findRepoInstallationToken(
-  githubRepoId: number
+  githubRepoId: bigint
 ): Promise<string | null> {
   const repos = await listInstalledRepos();
   const installationId = repos.find((repo) => repo.id === githubRepoId)
@@ -160,3 +139,4 @@ export async function getRepoHeadCommit(
   const commits = (await res.json()) as Array<{ sha?: string }>;
   return Array.isArray(commits) ? (commits[0]?.sha ?? null) : null;
 }
+

@@ -59,17 +59,6 @@ export const patchDeployment = async (req: Request, res: Response) => {
   return res.status(200).json(deployment);
 };
 
-export const createDeployment = async (req: Request, res: Response) => {
-  const userId = req.user?.id;
-  const projectId : number | undefined = req.body.projectId;
-  const commitHash : string |undefined = req.body.commitHash;
-  if(projectId===undefined ||commitHash===undefined || userId===undefined){
-    throw new AppError(400,"Bad Request")
-  }
-  const newDeployment = await deploymentsService.createDeployment(projectId,commitHash, userId);
-  res.status(201).json(newDeployment);
-};
-
 export const updateDeployment = async (req: Request, res: Response) => {
   const userId = req.user?.id!;
   const id = req.body?.id;

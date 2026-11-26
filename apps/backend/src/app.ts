@@ -19,9 +19,6 @@ app.use(express.json({
 }));
 
 app.use(cookieParser());
-// githubRepoId was int8 in the DB; migration 20261025122516_rm_bigint cast it
-// to INTEGER. The replacer below is kept as a defensive guard for any
-// environments that haven't run migrations yet.
 
 export const bigIntJsonReplacer = (
   _key: string,

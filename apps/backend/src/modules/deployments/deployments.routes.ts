@@ -2,14 +2,14 @@ import { Router } from "express";
 import {
   getDeploymentDetails,
   listDeployments,
-  createDeployment,
   updateDeployment,
   patchDeployment,
+  createDeploymentForProject,
 } from "./deployments.controller.js";
 const deploymentRouter = Router();
 
 deploymentRouter.get("/", listDeployments);
-deploymentRouter.post("/create", createDeployment);
+deploymentRouter.post("/create", createDeploymentForProject);
 deploymentRouter.get("/:id", getDeploymentDetails);
 deploymentRouter.post("/update", updateDeployment);
 deploymentRouter.patch("/:id", patchDeployment);
