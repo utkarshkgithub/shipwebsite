@@ -1,6 +1,6 @@
 # Frontend
 
-React + Vite dashboard for infra-orchestrator. Talks to the backend in
+React + Vite dashboard for shipwebsite. Talks to the backend in
 `apps/backend` (Express + Prisma).
 
 ## Run it
