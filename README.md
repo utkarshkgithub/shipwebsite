@@ -1,4 +1,4 @@
-# Infra-orchestrator
+# shipwebsite
 
 > A simplified Vercel-like deployment system for static builds — built from scratch as a learning challenge.
 
@@ -7,7 +7,7 @@
 [![Infra](https://img.shields.io/badge/infra-AWS%20%2B%20Oracle%20Cloud-orange?style=flat-square&logo=amazonaws&logoColor=white)](#)
 [![PRs](https://img.shields.io/badge/PRs-welcome-blueviolet?style=flat-square)](#contributing)
 
-Push your code → infra-orchestrator clones it, builds it, and ships it to a global CDN. No magic, just queues, workers, and a healthy disrespect for your AWS bill.
+Push your code → shipwebsite clones it, builds it, and ships it to a global CDN. No magic, just queues, workers, and a healthy disrespect for your AWS bill.
 
 🔗 **Live:** [shipwebsite.tech](https://www.shipwebsite.tech/)
 
@@ -15,7 +15,7 @@ Push your code → infra-orchestrator clones it, builds it, and ships it to a gl
 
 ##  What it does
 
-infra-orchestrator takes a static project and deploys it end-to-end:
+shipwebsite takes a static project and deploys it end-to-end:
 
 1. You trigger a deployment.
 2. The backend pushes a job onto a queue.
@@ -43,7 +43,7 @@ If operational complexity grows later, RabbitMQ is the natural next step.
 ## Project structure
 
 ```
-infra-orchestrator/
+shipwebsite/
 ├── apps/
 │   ├── backend      # API server
 │   ├── executor     # Build worker
