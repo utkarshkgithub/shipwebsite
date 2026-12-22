@@ -62,16 +62,16 @@ export async function listInstallationRepositories(
     throw new AppError(500,`GitHub repo listing failed`);
   }
 
-  const data = listInstallationRepoSchema.parse(res.json());
+  const data = listInstallationRepoSchema.parse(await res.json());
 
-  return data.map((repo) => ({
+  return data.repositories.map((repo) => ({
     id: repo.id,
     name: repo.name,
-    fullName: repo.fullName,
+    fullName: repo.full_name,
     private: repo.private,
-    defaultBranch: repo.defaultBranch,
-    cloneUrl: repo.cloneUrl,
-    updatedAt: repo.updatedAt,
+    defaultBranch: repo.default_branch,
+    cloneUrl: repo.clone_url,
+    updatedAt: repo.updated_at,
   }));
 }
 

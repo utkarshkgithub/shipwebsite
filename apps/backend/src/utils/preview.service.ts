@@ -9,12 +9,11 @@ export async function generateProjectPreview(projectId: number, deploymentId: nu
     where: { id: projectId },
     select: {
       id: true,
-      publicId: true,
       previewUrl: true,
       deployments: {
         orderBy: { id: "desc" },
         take: 1,
-        select: { id: true },
+        select: { id: true, slug: true },
       },
     },
   });
@@ -22,11 +21,11 @@ export async function generateProjectPreview(projectId: number, deploymentId: nu
   if (!project) return;
 
   // stale deployment check
-  const latestDeploymentId = project.deployments[0]?.id;
-  if (latestDeploymentId !== deploymentId) return;
+  const latestDeployment = project.deployments[0];
+  if (latestDeployment?.id !== deploymentId) return;
 
   const siteUrl =
-  `https://${project.publicId}.deploy.shipwebsite.tech`;
+  `https://${latestDeployment.slug}.deploy.shipwebsite.tech`;
 
   const microlinkUrl =
     `https://api.microlink.io?url=${encodeURIComponent(siteUrl)}` +

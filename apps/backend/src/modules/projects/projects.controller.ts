@@ -39,14 +39,16 @@ export const createProject = async (req: Request, res: Response) => {
       ...req.body,
     });
     const project = await projectsService.createProject(parsedProject,req.user!.id);
-    // create new deployment
-    (async ()=>{
+    // create new deployment (awaited, lambda freezes once the response is sent)
+    await (async ()=>{
         const commitHash = await getRepoHeadCommit(project.githubRepoFullName);
         if(!commitHash){
           throw new AppError(500,"Failed to get head commit");
         }
         await createDeployment(project.id,commitHash,req.user!.id);
-    })();
+    })().catch((err)=>{
+        logger.error({ err, projectId: project.id }, "Initial deployment failed");
+    });
     return res.status(201).json(project);
 };
 
