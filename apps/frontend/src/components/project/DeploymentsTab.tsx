@@ -8,7 +8,7 @@ import StatusBadge from "../ui/StatusBadge";
 import { EmptyState } from "../ui/EmptyState";
 import { IconDeploy, IconExternalLink, IconGitCommit } from "../ui/icons";
 import type { Deployment, Project } from "../../lib/types";
-import { formatDateTime } from "../../lib/utils";
+import { formatDateTime, getDeployedUrl } from "../../lib/utils";
 
 interface DeploymentsTabProps {
   deployments: Deployment[];
@@ -64,9 +64,9 @@ export function DeploymentsTab({ deployments, project }: DeploymentsTabProps) {
 
           {/* Right — actions */}
           <div className="flex gap-2 items-center shrink-0">
-            {dep.cdnUrl && (
+            {dep.status === "success" && (
               <a
-                href={dep.cdnUrl}
+                href={getDeployedUrl(dep.slug)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[12px] font-medium font-sans bg-white dark:bg-d-bg text-neutral-600 dark:text-d-600 border border-neutral-200 dark:border-d-200 rounded-lg no-underline transition-all duration-150 hover:bg-neutral-50 dark:hover:bg-d-50 hover:text-black dark:hover:text-d-fg"

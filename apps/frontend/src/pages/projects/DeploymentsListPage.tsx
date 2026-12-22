@@ -9,7 +9,7 @@ import StatusBadge from "../../components/ui/StatusBadge";
 import { EmptyState, ErrorState } from "../../components/ui/EmptyState";
 import { IconDeploy, IconGitCommit, IconExternalLink } from "../../components/ui/icons";
 import { useDeployments, useProjects } from "../../lib/queries";
-import { formatDateTime } from "../../lib/utils";
+import { formatDateTime, getDeployedUrl } from "../../lib/utils";
 
 export default function DeploymentsListPage() {
   const deploymentsQuery = useDeployments();
@@ -107,12 +107,12 @@ export default function DeploymentsListPage() {
 
                 {/* Actions */}
                 <div className="flex gap-2 items-center shrink-0">
-                  {dep.cdnUrl && (
+                  {dep.status === "success" && (
                     <button
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[12px] font-medium font-sans bg-white dark:bg-d-bg text-neutral-600 dark:text-d-600 border border-neutral-200 dark:border-d-200 rounded-lg transition-all duration-150 hover:bg-neutral-50 dark:hover:bg-d-50 hover:text-black dark:hover:text-d-fg"
                       onClick={(e) => {
                         e.preventDefault();
-                        window.open(dep.cdnUrl!, "_blank");
+                        window.open(getDeployedUrl(dep.slug), "_blank");
                       }}
                       aria-label="Visit deployed site"
                     >

@@ -63,7 +63,7 @@ export default function DeploymentDetailPage() {
   }
 
   const project = projectQuery.data;
-  const liveUrl = project ? getDeployedUrl(project.publicId) : null;
+  const liveUrl = getDeployedUrl(deployment.slug);
   const isActive = deployment.status === "pending" || deployment.status === "building";
 
   return (
@@ -104,7 +104,7 @@ export default function DeploymentDetailPage() {
               )}
             </p>
           </div>
-          {liveUrl && deployment.status === "success" && (
+          {deployment.status === "success" && (
             <a
               href={liveUrl}
               target="_blank"
@@ -123,7 +123,7 @@ export default function DeploymentDetailPage() {
           <InfoCard label="Created" value={formatDateTime(deployment.createdAt)} />
           <InfoCard label="Updated" value={formatDateTime(deployment.updatedAt)} />
           <InfoCard label="Commit" value={deployment.commitHash.slice(0, 8)} mono />
-          {liveUrl && <InfoCard label="Live URL" value={liveUrl} mono />}
+          {deployment.status === "success" && <InfoCard label="Live URL" value={liveUrl} mono />}
           {deployment.commitAuthorName && (
             <InfoCard label="Author" value={deployment.commitAuthorName} />
           )}

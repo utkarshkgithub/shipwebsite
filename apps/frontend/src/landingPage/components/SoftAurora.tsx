@@ -181,7 +181,12 @@ export default function SoftAurora({
   useEffect(() => {
     if (!containerRef.current) return;
     const container = containerRef.current;
-    const renderer = new Renderer({ alpha: true, premultipliedAlpha: false });
+    let renderer: Renderer;
+    try {
+      renderer = new Renderer({ alpha: true, premultipliedAlpha: false });
+    } catch {
+      return; // WebGL unavailable, the aurora is only decorative
+    }
     const gl = renderer.gl;
     gl.clearColor(0, 0, 0, 0);
 

@@ -80,6 +80,7 @@ export default function NewProjectPage() {
 
       const project = await createProject({
         githubRepoId: selectedRepo.id,
+        githubRepoFullName: selectedRepo.full_name,
         name: name.trim(),
         repoUrl: selectedRepo.html_url,
         rootDir: normalizedRoot,

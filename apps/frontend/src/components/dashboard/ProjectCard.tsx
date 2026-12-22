@@ -11,7 +11,6 @@ import { formatRelativeTime, getDeployedUrl, repoDisplayName } from "../../lib/u
 
 export function ProjectCard({ project }: { project: ProjectWithDeployment }) {
   const dep = project.latestDeployment;
-  const deployedUrl = getDeployedUrl(project.publicId);
 
   return (
     <Link
@@ -60,7 +59,7 @@ export function ProjectCard({ project }: { project: ProjectWithDeployment }) {
         {/* Deployed URL (only when live) */}
         {dep?.status === "success" && (
           <span className="text-[11px] text-neutral-400 dark:text-d-400 truncate">
-            {deployedUrl.replace("https://", "")}
+            {getDeployedUrl(dep.slug).replace("https://", "")}
           </span>
         )}
 

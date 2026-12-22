@@ -15,7 +15,7 @@ import { ErrorState } from "../../components/ui/EmptyState";
 import { CopyButton } from "../../components/ui/CopyButton";
 
 import { IconGithub, IconExternalLink } from "../../components/ui/icons";
-import { useProject, useProjectDeployments } from "../../lib/queries";
+import { groupLatestByProject, useProject, useProjectDeployments } from "../../lib/queries";
 import type { Deployment } from "../../lib/types";
 import { getDeployedUrl, repoDisplayName } from "../../lib/utils";
 
@@ -60,8 +60,10 @@ export default function ProjectDetailPage() {
     );
   }
 
-  const deployedUrl = getDeployedUrl(project.publicId);
-  const hasLive = deployments.some((d) => d.status === "success");
+  const liveDeployment = groupLatestByProject(
+    deployments.filter((d) => d.status === "success"),
+  ).get(project.id);
+  const deployedUrl = liveDeployment ? getDeployedUrl(liveDeployment.slug) : null;
 
   return (
     <AppShell>
@@ -91,7 +93,7 @@ export default function ProjectDetailPage() {
           </div>
 
           {/* Live URL chip */}
-          {hasLive && (
+          {deployedUrl && (
             <div className="flex items-center gap-2 px-3 py-2 bg-neutral-50 dark:bg-d-50 border border-neutral-200 dark:border-d-200 rounded-xl">
               <StatusBadge status="success" />
               <a

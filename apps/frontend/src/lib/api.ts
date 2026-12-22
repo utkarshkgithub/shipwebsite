@@ -174,7 +174,7 @@ export function createProject(data: ProjectCreateInput) {
 }
 
 export function updateProject(data: ProjectInput) {
-  return request<Project>("/project/update", {
+  return request<Project>(`/project/${data.id}`, {
     method: "PATCH",
     body: data,
   });

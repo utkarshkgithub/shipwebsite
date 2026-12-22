@@ -27,6 +27,7 @@ export interface Project {
   publicId: string;
   userId: number;
   githubRepoId: number;
+  githubRepoFullName: string;
   name: string;
   repoUrl: string;
   createdAt: string;
@@ -39,7 +40,7 @@ export interface Project {
   previewUrl: string | null;
 }
 
-/** A row of the `Deployment` table. There is no `publicId` on a deployment. */
+/** A row of the `Deployment` table. `slug` is the subdomain it is served from. */
 export interface Deployment {
   id: number;
   createdAt: string;
@@ -47,8 +48,7 @@ export interface Deployment {
   status: DeploymentStatus;
   projectId: number;
   logs: string | null;
-  cdnUrl: string | null;
-  artifactPath: string | null;
+  slug: string;
   commitHash: string;
   commitMessage: string | null;
   commitAuthorName: string | null;
@@ -76,6 +76,7 @@ export interface ProjectInput {
   id: number;
   userId?: number;
   githubRepoId: number;
+  githubRepoFullName: string;
   name: string;
   repoUrl: string;
   rootDir: string;

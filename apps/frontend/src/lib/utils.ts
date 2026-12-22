@@ -57,8 +57,8 @@ export function repoDisplayName(repoUrl: string): string {
 const DEPLOY_DOMAIN =
   import.meta.env.VITE_DEPLOY_DOMAIN ?? "deploy.shipwebsite.tech";
 
-export function getDeployedUrl(publicId: string): string {
-  return `https://${publicId}.${DEPLOY_DOMAIN}`;
+export function getDeployedUrl(slug: string): string {
+  return `https://${slug}.${DEPLOY_DOMAIN}`;
 }
 
 /**
@@ -96,6 +96,7 @@ export function projectPayload(
   return {
     id: project.id,
     githubRepoId: project.githubRepoId,
+    githubRepoFullName: project.githubRepoFullName,
     name: project.name,
     repoUrl: project.repoUrl,
     rootDir: normalizeRootDir(project.rootDir),
