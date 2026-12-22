@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { JobSchema } from "../src/modules/deployments/job.types.js";
 
 const baseJob = {
-  publicId: "abc123",
+  slug: "3f2b8c1e-5d4a-4b6f-9e7d-1a2b3c4d5e6f",
   repoUrl: "https://github.com/owner/repo",
   rootDir: "",
   installCmd: "npm install",

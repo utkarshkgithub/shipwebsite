@@ -8,6 +8,7 @@ test("CreateProjectSchema parses a minimal valid create body", () => {
   const parsed = CreateProjectSchema.parse({
     userId: 1,
     githubRepoId: 123,
+    githubRepoFullName: "owner/repo",
     name: "my-site",
     repoUrl: "https://github.com/owner/repo",
     environments: [validEnvironment],
@@ -25,6 +26,7 @@ test("CreateProjectSchema rejects a body without environments (regression: creat
   assert.throws(() => CreateProjectSchema.parse({
     userId: 1,
     githubRepoId: 123,
+    githubRepoFullName: "owner/repo",
     name: "my-site",
     repoUrl: "https://github.com/owner/repo",
   }));
@@ -34,6 +36,7 @@ test("CreateProjectSchema rejects a non-github repoUrl", () => {
   assert.throws(() => CreateProjectSchema.parse({
     userId: 1,
     githubRepoId: 123,
+    githubRepoFullName: "owner/repo",
     name: "my-site",
     repoUrl: "https://gitlab.com/owner/repo",
     environments: [validEnvironment],
@@ -44,6 +47,7 @@ test("CreateProjectSchema allows a nullable framework", () => {
   const parsed = CreateProjectSchema.parse({
     userId: 1,
     githubRepoId: 123,
+    githubRepoFullName: "owner/repo",
     name: "my-site",
     repoUrl: "https://github.com/owner/repo",
     framework: null,
@@ -56,6 +60,7 @@ test("UpdateProjectSchema requires an id on top of CreateProjectSchema", () => {
   assert.throws(() => UpdateProjectSchema.parse({
     userId: 1,
     githubRepoId: 123,
+    githubRepoFullName: "owner/repo",
     name: "my-site",
     repoUrl: "https://github.com/owner/repo",
     environments: [validEnvironment],
@@ -64,6 +69,7 @@ test("UpdateProjectSchema requires an id on top of CreateProjectSchema", () => {
     id: 7,
     userId: 1,
     githubRepoId: 123,
+    githubRepoFullName: "owner/repo",
     name: "my-site",
     repoUrl: "https://github.com/owner/repo",
     environments: [validEnvironment],

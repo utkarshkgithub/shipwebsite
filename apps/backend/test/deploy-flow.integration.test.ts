@@ -31,7 +31,8 @@ test(
     const { user } = await createUserAndProject(repo);
     const parsed = CreateProjectSchema.parse({
       userId: user.id,
-      githubRepoId: repo.id,
+      githubRepoId: Number(repo.id),
+      githubRepoFullName: repo.fullName,
       name: `integration-create-${crypto.randomBytes(3).toString("hex")}`,
       repoUrl: repo.cloneUrl,
       rootDir: "",
@@ -90,7 +91,7 @@ test(
     }
     const job = DeploymentSchema.parse(arrival.body);
     assert.equal(job.deploymentId, deployment.id);
-    assert.equal(job.publicId, project.publicId);
+    assert.equal(job.slug, deployment.slug);
     assert.equal(job.commitHash, sha);
     assert.match(
       job.repoUrl,

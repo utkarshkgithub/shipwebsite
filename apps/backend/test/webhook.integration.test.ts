@@ -44,7 +44,7 @@ test(
     const rawBody = Buffer.from(
       JSON.stringify({
         after: sha,
-        repository: { id: repo.id },
+        repository: { id: Number(repo.id) },
         installation: { id: repo.installationId },
         head_commit: {
           author: {

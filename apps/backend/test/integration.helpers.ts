@@ -22,7 +22,8 @@ import { listInstalledRepos } from "../src/lib/githubApp.js";
 const sqs = new SQSClient({ region: env.AWS_REGION });
 
 export interface InstalledRepoLite {
-  id: number;
+  id: bigint;
+  fullName: string;
   cloneUrl: string;
   defaultBranch: string;
   installationId: number;
@@ -46,12 +47,12 @@ export async function unusedInstalledRepo(): Promise<InstalledRepoLite | null> {
   const repos = await listInstalledRepos();
   if (repos.length === 0) return null;
   const used = await prisma.project.findMany({
-    where: { githubRepoId: { in: repos.map((repo) => BigInt(repo.id)) } },
+    where: { githubRepoId: { in: repos.map((repo) => repo.id) } },
     select: { githubRepoId: true },
   });
   return (
     repos.find(
-      (repo) => !used.some((project) => project.githubRepoId === BigInt(repo.id)),
+      (repo) => !used.some((project) => project.githubRepoId === repo.id),
     ) ?? null
   );
 }
@@ -78,7 +79,8 @@ export async function createUserAndProject(repo: InstalledRepoLite) {
     data: {
       publicId: crypto.randomBytes(8).toString("hex"),
       userId: user.id,
-      githubRepoId: BigInt(repo.id),
+      githubRepoId: repo.id,
+      githubRepoFullName: repo.fullName,
       name: `ship-integration-${suffix}`,
       repoUrl: repo.cloneUrl,
       // the UI always normalizes this to "" — keep the test row honest
